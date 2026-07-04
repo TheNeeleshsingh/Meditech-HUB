@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Product {
+  id               String   @id @default(uuid())
+  name             String
+  category         String
+  brand            String   @default("Generic")
+  shortDescription String
+  specifications   String   
+  usageExplanation String   @default("")
+  features         String   @default("[]")
+  modelInfo        String   @default("")
+  gallery          String   @default("[]")
+  imageUrl         String
+  brochureUrl      String   @default("")
+  availability     String   @default("IN_STOCK") 
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  savedBy          SavedProduct[]
+}
+
+model Inquiry {
+  id           String   @id @default(uuid())
+  customerName String
+  email        String
+  phone        String
+  hospital     String?
+  message      String
+  productId    String?
+  inquiryType  String   @default("GENERAL") // GENERAL, QUOTATION, DEMO
+  status       String   @default("PENDING") // PENDING, REVIEWED, CONTACTED, QUOTATION_SENT, DEMO_SCHEDULED, COMPLETED
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  password      String
+  role          String   @default("USER") // ADMIN, USER
+  hospital      String?
+  phone         String?
+  inquiries     Inquiry[]
+  savedProducts SavedProduct[]
+  resetTokens   PasswordResetToken[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model SavedProduct {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Newsletter {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
