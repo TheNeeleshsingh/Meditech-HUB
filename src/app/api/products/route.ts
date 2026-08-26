@@ -20,6 +20,7 @@ export async function GET(request: Request) {
       whereCondition = {
         category: {
           contains: category.replace('-', ' '),
+          mode: 'insensitive'
         }
       };
     }

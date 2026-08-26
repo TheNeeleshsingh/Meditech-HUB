@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     // Dispatch emails asynchronously so it doesn't block the UI response
     Promise.all([
       sendEmail({
-        to: process.env.ADMIN_EMAIL || 'admin@meditechhub.com',
+        to: process.env.NOTIFICATION_EMAIL || process.env.ADMIN_EMAIL || 'admin@meditechhub.com',
         subject: `New Inquiry [${inquiry.inquiryType}]: ${inquiry.customerName}`,
         html: getAdminNotificationTemplate(inquiry)
       }),

@@ -48,3 +48,7 @@ next-env.d.ts
 *.db-shm
 *.db-wal
 
+# Database backups
+/backups/
+backup_*.json
+

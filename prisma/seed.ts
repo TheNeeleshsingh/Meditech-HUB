@@ -1,26 +1,28 @@
-import { PrismaClient } from '@prisma/client'
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
+import { prisma } from '../src/lib/prisma'
 import bcrypt from 'bcryptjs'
 
-const adapter = new PrismaBetterSqlite3({ url: 'file:./dev.db' })
-const prisma = new PrismaClient({ adapter })
-
 async function main() {
-  await prisma.savedProduct.deleteMany()
-  await prisma.inquiry.deleteMany()
-  await prisma.product.deleteMany()
-  await prisma.user.deleteMany()
+  // Safe Idempotent Seeding: No deleteMany() to preserve production data & inquiries
 
-  // Create Admin User
-  const hashedPassword = await bcrypt.hash('admin123', 10)
-  await prisma.user.create({
-    data: {
-      name: 'Admin User',
-      email: 'admin@meditechhub.com',
-      password: hashedPassword,
-      role: 'ADMIN'
-    }
-  })
+  // 1. Ensure Admin User Exists
+  const adminEmail = process.env.ADMIN_EMAIL || 'admin@meditechhub.com';
+  const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+  const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } });
+  
+  if (!existingAdmin) {
+    const hashedPassword = await bcrypt.hash(adminPassword, 10);
+    await prisma.user.create({
+      data: {
+        name: 'Admin User',
+        email: adminEmail,
+        password: hashedPassword,
+        role: 'ADMIN'
+      }
+    });
+    console.log(`[Seed] Created admin user: ${adminEmail}`);
+  } else {
+    console.log(`[Seed] Admin user already exists: ${adminEmail}`);
+  }
 
   const products = [
     // ==================================================
@@ -1216,18 +1218,34 @@ async function main() {
     }
   ]
 
+  let createdCount = 0;
+  let updatedCount = 0;
+
   for (const productData of products) {
-    await prisma.product.create({
-      data: productData
-    })
+    const existing = await prisma.product.findFirst({
+      where: { name: productData.name }
+    });
+
+    if (!existing) {
+      await prisma.product.create({
+        data: productData
+      });
+      createdCount++;
+    } else {
+      await prisma.product.update({
+        where: { id: existing.id },
+        data: productData
+      });
+      updatedCount++;
+    }
   }
 
-  console.log(`Successfully seeded database with ${products.length} medical equipment items across all 10 categories!`)
+  console.log(`[Seed] Successfully processed ${products.length} products (${createdCount} created, ${updatedCount} updated).`);
 }
 
 main()
   .catch((e) => {
-    console.error(e)
+    console.error('[Seed Error]', e)
     process.exit(1)
   })
   .finally(async () => {

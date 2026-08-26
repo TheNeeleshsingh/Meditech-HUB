@@ -48,8 +48,8 @@ export default async function ProductDetailPage({
   const relatedProducts = await prisma.product.findMany({
     where: {
       OR: [
-        { category: { contains: broadCategory } },
-        { brand: { equals: product.brand } }
+        { category: { contains: broadCategory, mode: 'insensitive' } },
+        { brand: { equals: product.brand, mode: 'insensitive' } }
       ],
       id: { not: product.id }
     },

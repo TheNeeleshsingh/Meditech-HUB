@@ -56,7 +56,8 @@ export default async function ProductsPage({
   if (currentCategory) {
     whereCondition.AND.push({
       category: {
-        contains: currentCategory.replace('-', ' ')
+        contains: currentCategory.replace('-', ' '),
+        mode: 'insensitive'
       }
     });
   }
@@ -64,7 +65,8 @@ export default async function ProductsPage({
   if (currentSubcategory) {
     whereCondition.AND.push({
       subcategory: {
-        contains: currentSubcategory
+        contains: currentSubcategory,
+        mode: 'insensitive'
       }
     });
   }
@@ -72,17 +74,17 @@ export default async function ProductsPage({
   if (searchQuery) {
     whereCondition.AND.push({
       OR: [
-        { name: { contains: searchQuery } },
-        { brand: { contains: searchQuery } },
-        { category: { contains: searchQuery } },
-        { subcategory: { contains: searchQuery } },
-        { shortDescription: { contains: searchQuery } }
+        { name: { contains: searchQuery, mode: 'insensitive' } },
+        { brand: { contains: searchQuery, mode: 'insensitive' } },
+        { category: { contains: searchQuery, mode: 'insensitive' } },
+        { subcategory: { contains: searchQuery, mode: 'insensitive' } },
+        { shortDescription: { contains: searchQuery, mode: 'insensitive' } }
       ]
     });
   }
 
   if (brandQuery) {
-    whereCondition.AND.push({ brand: { contains: brandQuery } });
+    whereCondition.AND.push({ brand: { contains: brandQuery, mode: 'insensitive' } });
   }
 
   if (availabilityQuery) {
