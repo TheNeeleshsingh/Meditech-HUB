@@ -206,6 +206,48 @@ async function main() {
         { label: "Lead Time", value: "7–10 Days" }
       ])
     },
+    {
+      name: "Philips Avalon FM30 Fetal & Maternal Monitor",
+      category: "Patient Monitoring Equipment",
+      subcategory: "Fetal Monitor",
+      brand: "Philips Healthcare",
+      modelInfo: "Model: Avalon FM30",
+      modelNumber: "FM30",
+      shortDescription: "High-precision fetal and maternal monitor with Smart Pulse coincidence detection and integrated CTG recorder.",
+      fullDescription: "Philips Avalon FM30 provides advanced continuous antepartum and intrapartum monitoring of fetal heart rates (including twins/triplets), uterine activity (TOCO), and maternal vital signs (NIBP, SpO2, Pulse, ECG) with automated Smart Pulse cross-channel verification to distinguish maternal from fetal heart rates.",
+      usageExplanation: "Monitors fetal wellbeing, uterine contractions, and maternal vital parameters during antepartum and labor stages.",
+      features: JSON.stringify([
+        "Smart Pulse Automated Coincidence Detection",
+        "Cross-Channel Verification (Separates Maternal & Fetal Heart Rates)",
+        "6.5-inch High Resolution Color Touchscreen",
+        "Antepartum & Intrapartum Fetal Monitoring",
+        "Integrated Dual-Fold Strip Thermal Recorder",
+        "External (US/TOCO) and Internal (DECG/IUP) Parameter Support"
+      ]),
+      imageUrl: "/images/products/patient-monitoring/philips-avalon-fm30.png",
+      gallery: JSON.stringify([
+        "/images/products/patient-monitoring/philips-avalon-fm30.png"
+      ]),
+      minPrice: 280000,
+      maxPrice: 350000,
+      priceDisplay: "₹2,80,000 – ₹3,50,000",
+      availability: "IN_STOCK",
+      moq: "1 Unit",
+      leadTime: "3–5 Days",
+      warranty: "2 Years Manufacturer Warranty",
+      supplierName: "Philips Authorized Healthcare Partner India",
+      isVerified: true,
+      certifications: JSON.stringify(["ISO 13485", "CE Certified", "US FDA Cleared", "CDSCO Registered"]),
+      specifications: JSON.stringify([
+        { label: "Display Size", value: "6.5 Inch Color TFT Touch" },
+        { label: "Parameters", value: "Dual FHR, TOCO, Maternal NIBP, SpO2, Pulse, ECG, IUP" },
+        { label: "Smart Technology", value: "Smart Pulse Coincidence Detection" },
+        { label: "Recorder", value: "Integrated Dual-Fold Thermal Strip" },
+        { label: "Est. Price", value: "₹2,80,000 – ₹3,50,000" },
+        { label: "MOQ", value: "1 Unit" },
+        { label: "Lead Time", value: "3–5 Days" }
+      ])
+    },
 
     // ==================================================
     // 2. OT EQUIPMENT

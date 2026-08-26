@@ -190,7 +190,7 @@ export default function Home() {
 
             <Link href="/products" className={`${styles.showcaseCard} glass-panel hover-lift`}>
               <div className={styles.showcaseImageWrapper}>
-                <img src="https://images.unsplash.com/photo-1583912263050-b83ba7918cd0?q=80&w=800&auto=format&fit=crop" alt="ICU Ventilator" className={styles.showcaseImg} />
+                <img src="/images/aerovent_icu_ventilator.png" alt="AeroVent Pro ICU Mechanical Ventilator" className={styles.showcaseImg} />
                 <div className={styles.showcaseGlow}></div>
               </div>
               <div className={styles.showcaseContent}>
