@@ -1,599 +1,285 @@
 # 🏥 Meditech HUB
 
-## Enterprise B2B Healthcare Equipment Procurement Platform
+[![Live Demo](https://img.shields.io/badge/Live_Demo-meditech--hub.vercel.app-22c55e?style=for-the-badge&logo=vercel&logoColor=white)](https://meditech-hub.vercel.app/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.2.6-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.2.4-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon_Serverless-4169E1?style=for-the-badge&logo=postgresql)](https://neon.tech/)
+[![Prisma](https://img.shields.io/badge/Prisma-7.8.0-2D3748?style=for-the-badge&logo=prisma)](https://www.prisma.io/)
+[![Google Gemini](https://img.shields.io/badge/AI-Gemini_3.6_Flash-8E75B2?style=for-the-badge&logo=googlegemini)](https://ai.google.dev/)
 
-Meditech HUB is a full-stack B2B healthcare procurement platform designed to help hospitals, clinics, doctors, and healthcare procurement teams **discover, compare, and request quotations for medical equipment and hospital supplies**.
+> 🔗 **Live Production URL**: [https://meditech-hub.vercel.app/](https://meditech-hub.vercel.app/)
 
-Unlike a conventional e-commerce platform, Meditech HUB focuses on **B2B healthcare procurement**, where equipment discovery, technical specifications, comparison, quotation requests, and supplier communication are central to the purchasing process.
+**Enterprise B2B Healthcare Equipment Procurement Platform & Clinical AI Advisor**
+
+Meditech HUB is a modern, full-stack B2B healthcare procurement platform designed for hospitals, diagnostic centers, clinical procurement teams, and doctors to **discover, compare, specify, and request bulk quotations for critical medical equipment and hospital infrastructure**.
+
+Integrated with **Google Gemini AI**, **Neon PostgreSQL**, and **Next.js 16 App Router**, Meditech HUB replaces conventional consumer e-commerce with a high-trust, B2B quotation and inquiry workflow built for enterprise healthcare procurement.
 
 ---
 
-## 🌐 Platform Overview
+## 🌐 Live Platform & Architecture Highlights
 
-Meditech HUB provides a centralized platform where healthcare organizations can:
-
-* Browse medical equipment
-* Search and filter products
-* Explore technical specifications
-* Compare equipment
-* Add products to a quote request
-* Submit procurement inquiries
-* Track inquiry status
-* Manage procurement requirements
-* Access a dedicated client dashboard
-* Manage products and inquiries through an admin portal
-
-### Core Procurement Workflow
-
-```text
-Discover Equipment
-        ↓
-Search & Filter
-        ↓
-View Product Details
-        ↓
-Compare Products
-        ↓
-Add to Quote
-        ↓
-Request Best Quote
-        ↓
-Submit Inquiry
-        ↓
-Admin Reviews Requirement
-        ↓
-Quotation / Procurement
+```
+                    ┌──────────────────────────────────────────────────────────┐
+                    │                   MEDITECH HUB CLIENT                    │
+                    │         (Next.js 16 App Router + Turbopack)              │
+                    └────────────┬─────────────────────────────┬────────────────┘
+                                 │                             │
+                     HTTPS / JSON Requests             REST / NextAuth
+                                 │                             │
+                                 ▼                             ▼
+                    ┌──────────────────────────────────────────────────────────┐
+                    │                   NEXT.JS SERVER LAYER                   │
+                    │  ├── Server Actions & Server Components                  │
+                    │  ├── Route Handlers (/api/products, /api/inquiries, etc) │
+                    │  ├── NextAuth JWT Session Authentication                 │
+                    │  └── Prisma v7 Client with @prisma/adapter-pg            │
+                    └────────────┬─────────────────────────────┬────────────────┘
+                                 │                             │
+                       Pooled Connection                 REST AI Engine
+                                 │                             │
+                                 ▼                             ▼
+                    ┌─────────────────────────┐   ┌────────────────────────────┐
+                    │     NEON POSTGRESQL     │   │   GOOGLE GEMINI 3.6 FLASH  │
+                    │   Serverless Database   │   │     Clinical AI Advisor    │
+                    │  (Connection Pooling)   │   │    (Server-Isolated Key)   │
+                    └─────────────────────────┘   └────────────────────────────┘
 ```
 
 ---
 
-# 🚀 Key Features
+## 🚀 Key Features
 
-### 🏥 Medical Equipment Marketplace
+### 1. 🏥 Enterprise Medical Catalog & Discovery
+- **10 Core Medical Categories**: Patient Monitoring, OT Equipment, ICU Ventilators & Life Support, Diagnostic Imaging (MRI, CT, C-Arm), Hospital Furniture, Surgical Instruments, Autoclaves, Emergency Systems, and more.
+- **35+ Pre-Seeded Verified Equipment Items**: Complete with high-resolution imagery, technical parameter tables, ISO/CE certifications, Indian market price estimates, warranty, and minimum order quantities (MOQ).
+- **PostgreSQL Case-Insensitive Search**: Multi-field full-text search across product name, model number, brand, category, subcategory, and specifications.
 
-Browse healthcare equipment and hospital supplies through structured categories designed for hospitals, clinics, diagnostic centers, and healthcare professionals.
+### 2. 🤖 Gemini AI Clinical Equipment Advisor
+- **Powered by Google Gemini (`gemini-3.6-flash`)**: Real-time AI chatbot trained on hospital procurement contexts, technical device specs, and clinical comparisons.
+- **Enterprise Security**: Strict server-side API key isolation with automated secret redacting in server logs and client-facing responses.
 
-### 🔎 Advanced Product Discovery
+### 3. ⚖️ Multi-Parameter Equipment Comparison Engine
+- Interactive side-by-side comparison matrix comparing up to 4 devices simultaneously across brands, model numbers, price displays, warranties, power ratings, and clinical parameter sets.
 
-Search and filter equipment by:
+### 4. 🛒 B2B Quote Cart & RFQ Submission
+- Consolidated multi-product B2B Quote Cart stored with local persistence.
+- Single-click RFQ (Request for Quotation) dispatch capturing hospital details, budget estimates, procurement timelines, and itemized quantity arrays (`itemsJson`).
 
-* Product name
-* Brand
-* Category
-* Subcategory
-* Availability
-* Price range
-* Product specifications
+### 5. 🔐 NextAuth Role-Based Access Control (RBAC)
+- Client registration & login for hospital procurement managers.
+- Dedicated admin authentication (`ADMIN` role) with bcrypt password hashing and 2-hour JWT session expiry.
 
-### 📋 Detailed Product Pages
-
-Product pages provide relevant information such as:
-
-* Product images
-* Manufacturer / brand
-* Model number
-* Category
-* Approximate Indian market price
-* Availability
-* Key specifications
-* Warranty information
-* MOQ
-* Delivery information
-* Related equipment
-
-### ⚖️ Product Comparison
-
-Compare medical equipment side-by-side based on:
-
-* Brand
-* Model
-* Price
-* Specifications
-* Warranty
-* Availability
-* MOQ
-
-### 💬 B2B Quote Request
-
-Instead of a conventional "Buy Now" workflow, Meditech HUB focuses on:
-
-**Get Best Quote**
-
-Buyers can submit their equipment requirements and request pricing based on quantity, configuration, and procurement requirements.
-
-### 🛒 Quote Cart
-
-Add multiple products to a single quote request and submit a consolidated procurement inquiry.
-
-### 🔐 Authentication
-
-Secure authentication and role-based access for clients and administrators.
-
-### 📦 Admin Inventory Management
-
-Administrators can:
-
-* Add products
-* Edit products
-* Delete products
-* Manage inventory
-* Update product information
-* Manage availability
-* Manage product images
-
-### 📊 Admin Dashboard
-
-The administrative portal provides visibility into:
-
-* Inventory
-* Customer inquiries
-* Product activity
-* Procurement requests
-* Business analytics
-
-### 📩 Inquiry Management
-
-Administrators can review and manage procurement inquiries submitted by healthcare organizations.
+### 6. 📊 Admin Management Portal & Visual Analytics
+- **Analytics Dashboard**: Interactive trends and category breakdown charts powered by **Recharts**.
+- **Inquiry Management**: Review incoming RFQs, filter by status (`PENDING`, `REVIEWED`, `QUOTATION_SENT`, `COMPLETED`), and update status in real-time.
+- **Inventory CRUD**: Create, edit, and delete medical products with dynamic JSON specifications, feature tags, and gallery URLs.
 
 ---
 
-# 🏷️ Equipment Categories
+## 🛠️ Technology Stack
 
-Meditech HUB is designed to support a broad range of medical equipment and hospital infrastructure.
-
-### Patient Monitoring Equipment
-
-* Multipara Monitor
-* ICU Monitor
-* Bedside Monitor
-* ECG Monitor
-* SpO₂ Monitor
-* Blood Pressure Monitor
-* Fetal Monitor
-* Central Monitoring Station
-* Capnography Monitor
-* Cardiac Monitor
-* Vital Signs Monitor
-
-### Operation Theatre Equipment
-
-* OT Table
-* OT Light
-* Shadowless Lamp
-* Electrosurgical Unit
-* Diathermy Machine
-* Surgical Microscope
-* Anesthesia Machine
-* Endoscopy Tower
-
-### Hospital Furniture
-
-* ICU Bed
-* Fowler Bed
-* Semi Fowler Bed
-* Electric Hospital Bed
-* Patient Bed
-* Examination Couch
-* Stretcher
-* Wheelchair
-* Overbed Table
-* Bedside Locker
-* Instrument Trolley
-* Crash Cart
-* Medicine Trolley
-* Patient Transfer Trolley
-
-### Diagnostic Equipment
-
-* ECG Machines
-* Ultrasound Systems
-* X-Ray Systems
-* Spirometers
-* Holter Monitors
-* Stress Test Systems
-
-### Life Support Equipment
-
-* Ventilators
-* ICU Ventilators
-* Transport Ventilators
-* CPAP Machines
-* BiPAP Machines
-* Defibrillators
-* Oxygen Concentrators
-* Suction Machines
-
-### Surgical Instruments
-
-* Surgical Forceps
-* Surgical Scissors
-* Retractors
-* Needle Holders
-* Surgical Clamps
-* Dressing Forceps
-* Hemostatic Forceps
-
-### Imaging Equipment
-
-* MRI Systems
-* CT Scanners
-* Ultrasound Systems
-* Digital X-Ray Systems
-* C-Arm Systems
-* Mammography Systems
-
-### Laboratory Equipment
-
-* Centrifuges
-* Microscopes
-* Hematology Analyzers
-* Biochemistry Analyzers
-* Incubators
-* Autoclaves
-* Laboratory Refrigerators
-* Blood Bank Refrigerators
-
-### Emergency & Critical Care
-
-* Defibrillators
-* Emergency Trolleys
-* Crash Carts
-* Ventilators
-* Suction Units
-* Patient Monitoring Systems
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend Framework** | [Next.js 16.2.6](https://nextjs.org/) (App Router, Turbopack, React Server Components) |
+| **UI Library** | [React 19.2.4](https://react.dev/), Vanilla CSS Modules, CSS Tokens |
+| **Language** | [TypeScript 5](https://www.typescriptlang.org/) (Strict Mode) |
+| **Database** | [Neon Serverless PostgreSQL](https://neon.tech/) (v18.6) |
+| **Database ORM** | [Prisma ORM 7.8.0](https://www.prisma.io/) (`@prisma/client`, `@prisma/adapter-pg`, `pg.Pool`) |
+| **AI Engine** | [Google Gen AI SDK (@google/genai)](https://ai.google.dev/) — `gemini-3.6-flash` |
+| **Authentication** | [NextAuth.js 4.24.14](https://next-auth.js.org/) (Credentials Provider, JWT Strategy, bcryptjs) |
+| **Data Visualization** | [Recharts 3.8.1](https://recharts.org/) |
+| **Icons & UI** | [Lucide React 1.14.0](https://lucide.dev/) |
+| **Email Delivery** | [Nodemailer 7.0.13](https://nodemailer.com/) (Async background dispatch) |
+| **Deployment** | [Vercel](https://vercel.com/) (Serverless Functions, Global Edge CDN) |
 
 ---
 
-# 🛠️ Technology Stack
-
-| Layer           | Technology         |
-| --------------- | ------------------ |
-| Frontend        | Next.js            |
-| UI              | React              |
-| Language        | TypeScript         |
-| Backend         | Next.js API Routes |
-| Database        | PostgreSQL         |
-| ORM             | Prisma             |
-| Authentication  | NextAuth           |
-| Charts          | Recharts           |
-| Icons           | Lucide React       |
-| Version Control | Git & GitHub       |
-
-> Keep this section synchronized with the actual technologies used in the project.
-
----
-
-# 🏗️ System Architecture
+## 🗄️ Database Schema & Models
 
 ```text
-                    MEDITECH HUB
-                         │
-        ┌────────────────┼────────────────┐
-        │                │                │
-        ▼                ▼                ▼
-   Buyer Portal      Admin Portal      Database
-        │                │                │
-        │                │                ▼
-        │                │             Prisma
-        │                │                │
-        ▼                ▼                ▼
- Product Catalog     Inventory       PostgreSQL
- Search & Filter     Management
- Comparison          Inquiry Mgmt
- Quote Requests      Analytics
-        │                │
-        └────────┬───────┘
-                 ▼
-          Next.js API Layer
+User ───────────────────┐ (1:N)
+ ├── id (UUID PK)       │
+ ├── email (Unique)     ▼
+ ├── password (bcrypt) Inquiry
+ ├── role (ADMIN/USER)  ├── id (UUID PK)
+ └── hospital           ├── customerName, email, phone, hospital
+                        ├── inquiryType (GENERAL / QUOTATION / DEMO)
+Product ─────────────── │ ├── status (PENDING / REVIEWED / COMPLETED)
+ ├── id (UUID PK)       │ ├── quantity, location, budget, timeline
+ ├── name, category     │ └── itemsJson (Stringified Quote Cart Array)
+ ├── brand, modelNumber │
+ ├── specifications     ▼
+ ├── features, gallery  SavedProduct
+ ├── minPrice, maxPrice  ├── userId ───► User(id)
+ └── isVerified          └── productId ─► Product(id)
 ```
 
 ---
 
-# 📁 Project Structure
+## 📁 Project Structure
 
 ```text
 Meditech-HUB/
-│
-├── docs/
-│   └── screenshots/
-│
+├── backups/                    # Timestamped JSON backups of SQLite/PostgreSQL data (gitignored)
+├── docs/                       # Architecture diagrams and documentation
 ├── prisma/
-│   ├── schema.prisma
-│   └── seed.ts
-│
+│   ├── migrations/             # Version-controlled PostgreSQL baseline migrations
+│   │   └── 20260827000000_init_postgresql/
+│   │       └── migration.sql
+│   ├── schema.prisma           # Prisma 7 PostgreSQL schema definition
+│   └── seed.ts                 # Idempotent catalog & admin user seeder
 ├── public/
-│   └── images/
-│       └── products/
-│
+│   └── images/products/        # Medical equipment category image assets
+├── scripts/
+│   ├── backup-sqlite.ts        # SQLite JSON snapshot script
+│   ├── import-postgres.ts      # High-fidelity PostgreSQL JSON importer
+│   └── update-admin-password.ts# Secure administrative password hash updater
 ├── src/
 │   ├── app/
-│   │   ├── admin/
-│   │   ├── products/
-│   │   ├── inquiries/
-│   │   ├── compare/
-│   │   └── api/
-│   │
-│   ├── components/
-│   └── lib/
-│
-├── types/
-│
-├── .gitignore
-├── package.json
-└── README.md
+│   │   ├── (auth)/             # Login & Registration pages
+│   │   ├── about/              # Enterprise about & compliance details
+│   │   ├── admin/              # Admin dashboard, inventory CRUD, inquiry manager
+│   │   ├── api/
+│   │   │   ├── analytics/      # Recharts monthly trend data API
+│   │   │   ├── auth/           # NextAuth route handler
+│   │   │   ├── chat/           # Google Gemini AI route handler
+│   │   │   ├── dashboard/      # Client procurement portal API
+│   │   │   ├── inquiries/      # RFQ submission & status update API
+│   │   │   └── products/       # Equipment catalog search & filter API
+│   │   ├── compare/            # Multi-device side-by-side comparison page
+│   │   ├── contact/            # B2B quotation form & direct contact
+│   │   ├── dashboard/          # Client procurement tracking dashboard
+│   │   ├── products/           # Main catalog & [id] product detail page
+│   │   └── services/           # Hospital equipment AMC & warranty services
+│   ├── components/             # Reusable UI components (Navbar, Footer, Chatbot, QuoteCartDrawer)
+│   ├── context/                # Client state providers (QuoteContext, CompareContext)
+│   └── lib/                    # Server utilities (prisma.ts, email.ts, formatters.ts)
+├── prisma.config.ts            # Prisma 7 migration datasource configuration
+├── next.config.ts              # Next.js 16 Turbopack build configuration
+└── package.json                # Dependencies and deployment scripts
 ```
 
 ---
 
-# 🖥️ Platform Preview
+## ⚙️ Getting Started (Local Development)
 
-> Add screenshots from the actual application to `docs/screenshots/`.
+### 1. Prerequisites
+- **Node.js**: v20.x or higher
+- **PostgreSQL**: Neon Serverless PostgreSQL database (or local PostgreSQL instance)
+- **Google AI Studio**: Gemini API key
 
-### Homepage
-
-![Meditech HUB Homepage](docs/screenshots/homepage.png)
-
-### Equipment Catalog
-
-![Medical Equipment Catalog](docs/screenshots/equipment-catalog.png)
-
-### Product Details
-
-![Product Details](docs/screenshots/product-details.png)
-
-### Product Comparison
-
-![Product Comparison](docs/screenshots/comparison.png)
-
----
-
-# 🔄 B2B Procurement Workflow
-
-Meditech HUB is designed around a quotation-based procurement workflow rather than conventional online retail.
-
-```text
-Hospital / Doctor
-       │
-       ▼
-Discover Equipment
-       │
-       ▼
-Search & Filter
-       │
-       ▼
-Review Specifications
-       │
-       ▼
-Compare Products
-       │
-       ▼
-Add Products to Quote
-       │
-       ▼
-Submit Procurement Inquiry
-       │
-       ▼
-Meditech HUB Admin
-       │
-       ▼
-Review Requirement
-       │
-       ▼
-Quotation / Customer Contact
-```
-
-This workflow is particularly suitable for high-value medical equipment where **configuration, quantity, warranty, delivery, installation, and supplier pricing** may vary between procurement requests.
-
----
-
-# 🗄️ Database Architecture
-
-The application uses Prisma as the ORM with PostgreSQL as the database.
-
-Core entities include concepts such as:
-
-```text
-User
- │
- ├── Authentication
- ├── Profile
- └── Role
-
-Product
- │
- ├── Name
- ├── Brand
- ├── Model
- ├── Category
- ├── Price
- ├── Availability
- ├── Specifications
- └── Images
-
-Inquiry
- │
- ├── Buyer
- ├── Products
- ├── Quantity
- ├── Requirements
- └── Status
-```
-
----
-
-# ⚙️ Getting Started
-
-## 1. Clone the Repository
-
+### 2. Installation & Setup
 ```bash
+# Clone the repository
 git clone https://github.com/TheNeeleshsingh/Meditech-HUB.git
-```
-
-```bash
 cd Meditech-HUB
-```
 
-## 2. Install Dependencies
-
-```bash
+# Install dependencies
 npm install
 ```
 
-## 3. Configure Environment Variables
-
-Create a file named:
-
-```text
-.env.local
-```
-
-Add the environment variables required by the application.
-
-Example:
+### 3. Configure Environment Variables
+Create a `.env.local` file in the root directory:
 
 ```env
-DATABASE_URL="your_database_url"
-NEXTAUTH_SECRET="your_secret"
+# Database (Neon Serverless PostgreSQL)
+DATABASE_URL="postgresql://user:password@ep-xyz-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
+
+# NextAuth Configuration
+NEXTAUTH_SECRET="your_32_char_random_secret_here"
+NEXTAUTH_URL="http://localhost:3000"
+
+# Google Gemini AI Integration
+GEMINI_API_KEY="AIzaSyYourGeminiApiKeyHere"
+GEMINI_MODEL="gemini-3.6-flash"
+
+# Administrative & Notification Configuration
+ADMIN_EMAIL="admin@meditechhub.com"
+ADMIN_PASSWORD="YourSecureAdminPassword123"
+NOTIFICATION_EMAIL="procurement@meditechhub.com"
+
+# (Optional) SMTP Email Configuration
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT="587"
+SMTP_SECURE="false"
+SMTP_USER="your-email@gmail.com"
+SMTP_PASS="your-app-password"
+SMTP_FROM="Meditech HUB <noreply@meditechhub.com>"
 ```
 
-> Never commit `.env.local`, API keys, database credentials, or authentication secrets to GitHub.
-
-## 4. Generate Prisma Client
-
+### 4. Database Setup & Seeding
 ```bash
+# Generate Prisma 7 Client
 npx prisma generate
+
+# Apply PostgreSQL baseline migration
+npx prisma migrate deploy
+
+# Seed the 35+ verified medical equipment catalog items & admin account
+npm run db:seed
 ```
 
-## 5. Configure Database
-
-If the project uses Prisma migrations:
-
-```bash
-npx prisma migrate dev
-```
-
-If the project uses database seeding:
-
-```bash
-npx tsx prisma/seed.ts
-```
-
-## 6. Start Development Server
-
+### 5. Start the Development Server
 ```bash
 npm run dev
 ```
 
-Open:
-
-```text
-http://localhost:3000
-```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-# 🧪 Testing & Validation
+## 📦 NPM Scripts Reference
 
-Before deployment, verify the major application workflows:
-
-```text
-✓ Homepage
-✓ Equipment Catalog
-✓ Product Search
-✓ Product Filters
-✓ Product Details
-✓ Product Images
-✓ Product Comparison
-✓ Quote Request
-✓ Inquiry Submission
-✓ Authentication
-✓ Client Dashboard
-✓ Admin Dashboard
-✓ Admin Inventory
-✓ Add Product
-✓ Edit Product
-✓ Delete Product
-✓ Inquiry Management
-✓ Responsive Layout
-```
-
-Run the production build:
-
-```bash
-npm run build
-```
+| Command | Purpose |
+| :--- | :--- |
+| `npm run dev` | Starts the Next.js development server with Turbopack. |
+| `npm run build` | Compiles optimized production bundle across all routes. |
+| `npm run start` | Runs the compiled production Next.js server. |
+| `npm run postinstall` | Automatically executes `prisma generate` upon deployment. |
+| `npm run db:seed` | Idempotently seeds initial catalog products and admin account without deleting data. |
+| `npm run db:import` | Imports JSON backup snapshot into Neon PostgreSQL. |
+| `npm run db:backup` | Generates a timestamped JSON snapshot of database records into `/backups/`. |
 
 ---
 
-# 🚀 Deployment
+## 🚀 Production Deployment (Vercel)
 
-Meditech HUB is built with Next.js and can be deployed on a Next.js-compatible hosting platform.
+Meditech HUB is optimized for continuous deployment on **Vercel**:
 
-Before deploying:
-
-1. Configure production environment variables.
-2. Configure the production database.
-3. Generate the Prisma client.
-4. Apply the required database migrations.
-5. Verify authentication configuration.
-6. Run the production build.
-7. Test the complete procurement workflow.
-
----
-
-# 🔮 Future Improvements
-
-Potential future capabilities include:
-
-* Supplier management
-* Advanced quotation management
-* PDF quotation generation
-* Procurement status tracking
-* Buyer-supplier messaging
-* Hospital account management
-* Purchase order management
-* Advanced business analytics
-* Supplier performance analytics
-* Reorder workflows
-* WhatsApp inquiry integration
-* Multi-supplier quotation comparison
-* Product brochure management
-* Advanced procurement analytics
+1. **Import Git Repository** into your Vercel dashboard.
+2. **Configure Environment Variables** in Vercel Project Settings:
+   - `DATABASE_URL` *(Your Neon PostgreSQL pooled connection string)*
+   - `NEXTAUTH_SECRET` *(Generated random string)*
+   - `NEXTAUTH_URL` *(Your live Vercel domain e.g., `https://meditech-hub.vercel.app`)*
+   - `GEMINI_API_KEY` *(Your Google AI Studio key)*
+   - `ADMIN_EMAIL` & `ADMIN_PASSWORD` *(Your administrative credentials)*
+   - `NOTIFICATION_EMAIL` *(Your procurement team email)*
+3. **Build & Output Settings**:
+   - Build Command: `npm run build`
+   - Output Directory: `.next`
+   - Install Command: `npm install` *(Triggers `postinstall` to generate Prisma Client)*
+4. **Deploy**: Deploy the main branch.
 
 ---
 
-# 🎯 Project Objective
+## 🔒 Security & Best Practices
 
-Meditech HUB aims to simplify medical equipment discovery and B2B procurement by providing healthcare organizations with a centralized platform for:
-
-**Medical Equipment Discovery**
-
-*
-
-**Product Comparison**
-
-*
-
-**Technical Specifications**
-
-*
-
-**B2B Quote Requests**
-
-*
-
-**Procurement Inquiries**
-
-*
-
-**Administrative Management**
-
-The long-term vision is to build a trusted digital procurement platform specifically designed for the healthcare equipment market in India.
+- **Zero Client-Side Secrets**: All database queries, NextAuth secrets, and Gemini API calls execute exclusively on the server runtime.
+- **Log Sanitization**: Automated redacting prevents credentials or API keys from ever leaking into console output or error logs.
+- **Git Protection**: `.gitignore` strictly blocks all `.env*` files, database files (`*.db`), and backup files (`/backups/`) from being committed to version control.
+- **Connection Pooling**: Uses `@prisma/adapter-pg` with bounded connection pool limits to prevent connection exhaustion in serverless environments.
 
 ---
 
-## 👨‍💻 Developer
+## 👨‍💻 Developer & Maintenance
 
-**Neelesh Singh**
+**Neelesh Singh**  
+GitHub: [@TheNeeleshsingh](https://github.com/TheNeeleshsingh)
 
-Built with Next.js, React, TypeScript, Prisma and PostgreSQL.
+---
+
+## 📄 License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
