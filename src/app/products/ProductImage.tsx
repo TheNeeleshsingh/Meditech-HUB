@@ -75,9 +75,11 @@ export default function ProductImage({
     }
   };
 
+  const isSvgOrLocal = imgSrc.endsWith('.svg') || imgSrc.startsWith('/');
+
   const imageProps = fill
-    ? { fill, sizes, priority, onError: handleError, style }
-    : { width, height, priority, onError: handleError, style };
+    ? { fill, sizes, priority, onError: handleError, style, unoptimized: isSvgOrLocal }
+    : { width: width || 400, height: height || 300, priority, onError: handleError, style, unoptimized: isSvgOrLocal };
 
   return (
     <Image

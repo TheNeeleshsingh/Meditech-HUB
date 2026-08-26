@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 900" width="100%" height="100%">
+  <defs>
+    <linearGradient id="vBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <linearGradient id="vScreen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#090d16" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <filter id="vShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0f172a" flood-opacity="0.12" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="700" height="900" fill="url(#vBg)" />
+
+  <g filter="url(#vShadow)">
+    <!-- 4-Wheel Mobile Base Frame -->
+    <path d="M 220 720 L 480 720 L 560 810 L 140 810 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
+    
+    <!-- Castor Wheels -->
+    <circle cx="160" cy="840" r="26" fill="#334155" stroke="#0f172a" stroke-width="4"/>
+    <circle cx="160" cy="840" r="10" fill="#94a3b8" />
+    <circle cx="540" cy="840" r="26" fill="#334155" stroke="#0f172a" stroke-width="4"/>
+    <circle cx="540" cy="840" r="10" fill="#94a3b8" />
+    <circle cx="250" cy="830" r="22" fill="#475569" stroke="#0f172a" stroke-width="3"/>
+    <circle cx="450" cy="830" r="22" fill="#475569" stroke="#0f172a" stroke-width="3"/>
+
+    <!-- Vertical Column Stand -->
+    <rect x="315" y="380" width="70" height="350" rx="10" fill="url(#bodyGrad)" stroke="#cbd5e1" stroke-width="3" />
+    <rect x="335" y="420" width="30" height="280" rx="4" fill="#cbd5e1" opacity="0.6"/>
+
+    <!-- Main Mechanical Ventilator Control Unit -->
+    <rect x="230" y="220" width="240" height="170" rx="14" fill="url(#bodyGrad)" stroke="#cbd5e1" stroke-width="3" />
+    
+    <!-- Expiratory & Inspiratory Valve Ports -->
+    <circle cx="280" cy="335" r="18" fill="#ffffff" stroke="#0284c7" stroke-width="4"/>
+    <circle cx="280" cy="335" r="8" fill="#0284c7" />
+    <circle cx="420" cy="335" r="18" fill="#ffffff" stroke="#22c55e" stroke-width="4"/>
+    <circle cx="420" cy="335" r="8" fill="#22c55e" />
+
+    <!-- Flexible Breathing Hoses & Test Lung Bag -->
+    <path d="M 280 345 C 240 400 200 480 200 580 C 200 640 240 680 250 630 L 250 500" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/>
+    <path d="M 280 345 C 240 400 200 480 200 580 C 200 640 240 680 250 630 L 250 500" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+
+    <path d="M 420 345 C 440 420 460 520 420 580 L 380 500" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/>
+    <path d="M 420 345 C 440 420 460 520 420 580 L 380 500" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+
+    <!-- Test Artificial Lung Bag hanging on arm -->
+    <path d="M 120 200 L 210 180" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="140" cy="320" rx="30" ry="70" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" />
+    <rect x="132" y="240" width="16" height="20" fill="#475569" />
+
+    <!-- Top Medical Touchscreen Display Unit -->
+    <rect x="210" y="50" width="280" height="180" rx="12" fill="url(#bodyGrad)" stroke="#cbd5e1" stroke-width="3" />
+    <rect x="225" y="65" width="250" height="145" rx="8" fill="url(#vScreen)" stroke="#1e293b" stroke-width="2" />
+
+    <!-- Real-time Pressure & Flow Telemetry Waveforms -->
+    <path d="M 240 100 Q 255 100 265 75 T 280 120 T 295 100 L 370 100 Q 380 100 390 75 T 405 120 T 420 100 L 460 100" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M 240 140 Q 255 140 265 120 T 280 165 T 295 140 L 370 140 Q 380 140 390 120 T 405 165 T 420 140 L 460 140" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" />
+    <path d="M 240 185 L 340 185 L 350 170 L 365 195 L 380 185 L 460 185" fill="none" stroke="#f59e0b" stroke-width="2" />
+
+    <!-- Digital Readouts -->
+    <text x="440" y="90" font-family="monospace" font-size="16" font-weight="bold" fill="#22c55e">16</text>
+    <text x="440" y="102" font-family="sans-serif" font-size="8" fill="#94a3b8">RR bpm</text>
+    <text x="440" y="130" font-family="monospace" font-size="16" font-weight="bold" fill="#06b6d4">450</text>
+    <text x="440" y="142" font-family="sans-serif" font-size="8" fill="#94a3b8">VTE mL</text>
+    <text x="440" y="170" font-family="monospace" font-size="16" font-weight="bold" fill="#f59e0b">21</text>
+    <text x="440" y="182" font-family="sans-serif" font-size="8" fill="#94a3b8">PEEP cmH2O</text>
+  </g>
+
+  <!-- Title Banner -->
+  <rect x="50" y="820" width="600" height="60" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#vShadow)"/>
+  <text x="350" y="852" font-family="-apple-system, sans-serif" font-size="20" font-weight="bold" fill="#0f172a" text-anchor="middle">AeroVent Pro ICU Mechanical Ventilator</text>
+  <text x="350" y="870" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#64748b" text-anchor="middle">Turbine-Driven Intensive Care Life Support System</text>
+</svg>

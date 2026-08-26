@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750" width="100%" height="100%">
+  <defs>
+    <linearGradient id="mriBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="gantryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="50%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <linearGradient id="boreGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="tableGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+    <linearGradient id="orangeStrip" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ea580c" />
+      <stop offset="100%" stop-color="#f97316" />
+    </linearGradient>
+    <filter id="mriShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#0f172a" flood-opacity="0.12" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1000" height="750" fill="url(#mriBg)" />
+  
+  <g filter="url(#mriShadow)">
+    <!-- Main MRI Gantry Outer Shell -->
+    <rect x="100" y="80" width="560" height="540" rx="220" fill="url(#gantryGrad)" stroke="#cbd5e1" stroke-width="4" />
+    <rect x="80" y="140" width="580" height="480" rx="100" fill="url(#gantryGrad)" stroke="#cbd5e1" stroke-width="3" />
+    
+    <!-- Outer Decorative Arch Contour -->
+    <path d="M 120 400 A 240 240 0 0 1 640 400" fill="none" stroke="#e2e8f0" stroke-width="24" stroke-linecap="round"/>
+
+    <!-- Siemens Healthineers Brand Badge -->
+    <text x="370" y="130" font-family="-apple-system, sans-serif" font-size="20" font-weight="900" fill="#0f172a" letter-spacing="0.5" text-anchor="middle">SIEMENS</text>
+    <text x="370" y="152" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#ea580c" letter-spacing="1" text-anchor="middle">Healthineers</text>
+    
+    <!-- Magnetom Orange Accent Strip -->
+    <rect x="180" y="420" width="380" height="28" rx="6" fill="url(#orangeStrip)" />
+    <text x="200" y="439" font-family="-apple-system, sans-serif" font-size="12" font-weight="bold" fill="#ffffff">MAGNETOM Viato.Mobile 3T</text>
+    
+    <!-- Dual Display Panels on Gantry -->
+    <rect x="220" y="190" width="48" height="70" rx="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="244" cy="225" r="14" fill="#0284c7"/>
+    <rect x="502" y="190" width="48" height="70" rx="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="526" cy="225" r="14" fill="#0284c7"/>
+
+    <!-- Center Wide-Bore Opening -->
+    <circle cx="370" cy="350" r="145" fill="url(#boreGrad)" stroke="#94a3b8" stroke-width="6" />
+    <circle cx="370" cy="350" r="120" fill="#020617" />
+    <circle cx="370" cy="350" r="105" fill="#0f172a" />
+    <circle cx="370" cy="350" r="100" fill="#0284c7" opacity="0.15" />
+
+    <!-- Patient Table / Bed System -->
+    <!-- Base Column -->
+    <rect x="420" y="440" width="340" height="180" rx="16" fill="url(#gantryGrad)" stroke="#cbd5e1" stroke-width="3"/>
+    <rect x="440" y="460" width="300" height="140" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+    
+    <!-- Motorized Sliding Table Top -->
+    <path d="M 330 400 L 920 400 C 935 400 945 410 945 425 L 945 440 C 945 455 935 465 920 465 L 330 465 Z" fill="url(#tableGrad)" stroke="#94a3b8" stroke-width="3"/>
+    
+    <!-- Soft Patient Cushion Pad -->
+    <path d="M 340 392 L 910 392 C 920 392 925 397 925 405 L 925 412 L 340 412 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    
+    <!-- Emergency Stop Button & Handles -->
+    <circle cx="430" cy="450" r="10" fill="#dc2626" />
+    <rect x="880" y="475" width="45" height="12" rx="4" fill="#94a3b8" />
+  </g>
+
+  <!-- Title Banner -->
+  <rect x="60" y="655" width="880" height="65" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#mriShadow)"/>
+  <text x="500" y="692" font-family="-apple-system, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle">SIEMENS MAGNETOM Viato.Mobile 3.0 Tesla MRI</text>
+  <text x="500" y="710" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#64748b" text-anchor="middle">Ultra-Wide Bore High-Field Magnetic Resonance Imaging System</text>
+</svg>

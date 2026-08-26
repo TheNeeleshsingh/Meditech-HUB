@@ -8,7 +8,20 @@ export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions);
     const body = await request.json();
-    const { customerName, email, hospital, phone, message, productId, inquiryType } = body;
+    const {
+      customerName,
+      email,
+      hospital,
+      phone,
+      message,
+      productId,
+      inquiryType,
+      quantity,
+      location,
+      procurementTimeline,
+      budget,
+      itemsJson
+    } = body;
 
     // Basic validation
     if (!customerName || !email || !phone || !message) {
@@ -24,7 +37,12 @@ export async function POST(request: Request) {
         message,
         productId: productId || null,
         inquiryType: inquiryType || 'GENERAL',
-        userId: session?.user?.id || null
+        userId: session?.user?.id || null,
+        quantity: quantity ? parseInt(quantity.toString()) : 1,
+        location: location || null,
+        procurementTimeline: procurementTimeline || null,
+        budget: budget || null,
+        itemsJson: typeof itemsJson === 'string' ? itemsJson : JSON.stringify(itemsJson || [])
       }
     });
 

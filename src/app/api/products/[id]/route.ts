@@ -37,10 +37,18 @@ export async function PUT(
     const params = await props.params;
     const body = await request.json();
     
-    // allow partial updates
+    // Convert numeric fields if present
+    const updateData: any = { ...body };
+    if (updateData.minPrice !== undefined && updateData.minPrice !== null && updateData.minPrice !== '') {
+      updateData.minPrice = parseFloat(updateData.minPrice.toString());
+    }
+    if (updateData.maxPrice !== undefined && updateData.maxPrice !== null && updateData.maxPrice !== '') {
+      updateData.maxPrice = parseFloat(updateData.maxPrice.toString());
+    }
+
     const updatedProduct = await prisma.product.update({
       where: { id: params.id },
-      data: body
+      data: updateData
     });
 
     return NextResponse.json(updatedProduct);

@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
-import { ShieldCheck, Award, CheckCircle, ArrowRight, Wrench, Activity } from 'lucide-react';
+import { ShieldCheck, Award, CheckCircle, ArrowRight, Wrench, Activity, ShoppingBag, Download, Calendar, Truck } from 'lucide-react';
 import styles from './page.module.css';
 import ClientCompareButton from './ClientCompareButton';
 import ProductImageGallery from './ProductImageGallery';
+import DetailCardActions from './DetailCardActions';
+import { formatPriceRange } from '@/lib/formatters';
 
 interface Spec {
   label: string;
@@ -28,39 +30,57 @@ export default async function ProductDetailPage({
   const specs: Spec[] = JSON.parse(product.specifications || '[]');
   const features: string[] = JSON.parse(product.features || '[]');
   const gallery: string[] = JSON.parse(product.gallery || '[]');
+  const certifications: string[] = JSON.parse(product.certifications || '["ISO 13485", "CE Certified"]');
 
-  const price = specs.find(s => s.label.toLowerCase() === 'est. price')?.value;
-  const moq = specs.find(s => s.label.toLowerCase() === 'moq')?.value;
-  const leadTime = specs.find(s => s.label.toLowerCase() === 'lead time')?.value;
+  const displayPrice = formatPriceRange(product.minPrice, product.maxPrice, product.priceDisplay);
+  const specMoq = product.moq || specs.find(s => s.label.toLowerCase() === 'moq')?.value || '1 Unit';
+  const leadTime = product.leadTime || specs.find(s => s.label.toLowerCase() === 'lead time')?.value || '5–10 Days';
+  const warranty = product.warranty || '1 Year OEM Warranty';
 
-  const cleanSpecs = specs.filter(s => 
-    s.label.toLowerCase() !== 'est. price' && 
-    s.label.toLowerCase() !== 'moq' && 
+  const cleanSpecs = specs.filter(s =>
+    s.label.toLowerCase() !== 'est. price' &&
+    s.label.toLowerCase() !== 'moq' &&
     s.label.toLowerCase() !== 'lead time'
   );
 
+  // Related products query by category or brand
   const broadCategory = product.category.split(' ')[0];
   const relatedProducts = await prisma.product.findMany({
     where: {
-      category: { contains: broadCategory },
+      OR: [
+        { category: { contains: broadCategory } },
+        { brand: { equals: product.brand } }
+      ],
       id: { not: product.id }
     },
-    take: 3
+    take: 4
   });
 
   const isSurgical = product.category.toLowerCase().includes('surgical') || product.category.toLowerCase().includes('instruments');
 
   return (
     <div className={styles.container}>
+      {/* Breadcrumb Header */}
       <div className={styles.header}>
         <div className="container">
-          <Link href="/products" className={styles.backLink}>← Back to Catalog</Link>
+          <div className={styles.breadcrumbNav}>
+            <Link href="/products">← Back to Equipment Catalog</Link>
+            <span className={styles.breadcrumbSep}>/</span>
+            <span>{product.category}</span>
+            {product.subcategory && (
+              <>
+                <span className={styles.breadcrumbSep}>/</span>
+                <span>{product.subcategory}</span>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
       <div className={`container ${styles.productGrid}`}>
+        {/* Left Column: Image Gallery */}
         <div className={styles.imageSection}>
-          <ProductImageGallery 
+          <ProductImageGallery
             mainImage={product.imageUrl}
             gallery={gallery}
             category={product.category}
@@ -68,9 +88,13 @@ export default async function ProductDetailPage({
           />
         </div>
         
+        {/* Right Column: Product Detail & Commercial Overview */}
         <div className={styles.detailsSection}>
           <div className={styles.titleWrapper}>
             <span className={styles.categoryBadge}>{product.category}</span>
+            {product.subcategory && (
+              <span className={styles.subcatBadge}>{product.subcategory}</span>
+            )}
             <span className={styles.modelBadge}>{product.brand}</span>
             <span className={`${styles.statusBadge} ${
               product.availability === 'IN_STOCK' || product.availability === 'In Stock'
@@ -79,98 +103,112 @@ export default async function ProductDetailPage({
                   ? styles.OUT_OF_STOCK
                   : styles.LIMITED
             }`}>
-              {product.availability.replace('_', ' ')}
+              {(product.availability || 'IN_STOCK').replace('_', ' ')}
             </span>
           </div>
           
           <h1 className={styles.title}>{product.name}</h1>
-          <div className={styles.modelInfo}>{product.modelInfo}</div>
+          <div className={styles.modelInfo}>
+            {product.modelNumber ? `Model No: ${product.modelNumber}` : product.modelInfo}
+          </div>
 
-          {/* Pricing and MOQ panel */}
+          {/* Pricing and Commercial Info Panel */}
           <div className={styles.pricePanel}>
             <div className={styles.priceItem}>
-              <span className={styles.priceLabel}>Estimated Price:</span>
-              <span className={styles.priceValue}>{price || 'Price on Request'}</span>
+              <span className={styles.priceLabel}>Approx. Indian Market Price:</span>
+              <span className={styles.priceValue}>{displayPrice}</span>
             </div>
+
             <div className={styles.metaSpecs}>
-              {moq && (
-                <div className={styles.metaSpecItem}>
-                  <strong>MOQ:</strong> {moq}
-                </div>
-              )}
-              {leadTime && (
-                <div className={styles.metaSpecItem}>
-                  <strong>Lead Time:</strong> {leadTime}
-                </div>
-              )}
+              <div className={styles.metaSpecItem}>
+                <strong>MOQ:</strong> {specMoq}
+              </div>
+              <div className={styles.metaSpecItem}>
+                <Truck size={14} /> <strong>Delivery:</strong> {leadTime}
+              </div>
+              <div className={styles.metaSpecItem}>
+                <Award size={14} /> <strong>Warranty:</strong> {warranty}
+              </div>
             </div>
           </div>
 
-          {/* Trust indicators */}
+          {/* Trust Indicators */}
           <div className={styles.trustSection}>
-            <h3>Procurement Confidence Indicators</h3>
+            <h3>Procurement & Quality Indicators</h3>
             <div className={styles.trustBanner}>
               <div className={styles.trustItem}>
                 <ShieldCheck size={20} className={styles.verifiedIcon} />
                 <div className={styles.trustText}>
-                  <strong>Verified Supplier</strong>
-                  <span>Direct OEM authorization</span>
+                  <strong>{product.supplierName || 'Verified Supplier'}</strong>
+                  <span>Direct OEM / Authorized Dealer</span>
                 </div>
               </div>
               <div className={styles.trustItem}>
                 <Award size={20} className={styles.trustIcon} />
                 <div className={styles.trustText}>
-                  <strong>OEM Warranty</strong>
-                  <span>Full factory warranty support</span>
+                  <strong>OEM Warranty Support</strong>
+                  <span>Factory guaranteed calibration & repair</span>
                 </div>
               </div>
               <div className={styles.trustItem}>
                 <Wrench size={20} className={styles.trustIcon} />
                 <div className={styles.trustText}>
-                  <strong>Installation Support</strong>
-                  <span>On-site engineering calibration</span>
-                </div>
-              </div>
-              <div className={styles.trustItem}>
-                <Activity size={20} className={styles.trustIcon} />
-                <div className={styles.trustText}>
-                  <strong>Biomedical Assistance</strong>
-                  <span>24/7 AMC clinical support</span>
+                  <strong>Installation & Training</strong>
+                  <span>On-site clinical engineer setup</span>
                 </div>
               </div>
               <div className={styles.trustItem}>
                 <CheckCircle size={20} className={styles.trustIcon} />
                 <div className={styles.trustText}>
-                  <strong>ISO Certified</strong>
-                  <span>ISO 9001 & 13485 processes</span>
+                  <strong>Certified Standards</strong>
+                  <span>{certifications.join(' • ')}</span>
                 </div>
               </div>
-              {!isSurgical && (
-                <div className={styles.trustItem}>
-                  <CheckCircle size={20} className={styles.trustIcon} />
-                  <div className={styles.trustText}>
-                    <strong>CE/FDA Compliant</strong>
-                    <span>Validated clinical safety approval</span>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
 
-          <div className={styles.infoCard}>
-            <h3>Usage Explanation</h3>
-            <p className={styles.usageText}>{product.usageExplanation}</p>
-          </div>
+          {/* Primary CTA Buttons */}
+          <DetailCardActions
+            product={{
+              id: product.id,
+              name: product.name,
+              category: product.category,
+              brand: product.brand,
+              imageUrl: product.imageUrl,
+              priceDisplay: displayPrice,
+              moq: specMoq,
+              brochureUrl: product.brochureUrl,
+            }}
+          />
 
+          {/* Usage Explanation */}
+          {product.usageExplanation && (
+            <div className={styles.infoCard}>
+              <h3>Clinical Usage & Application</h3>
+              <p className={styles.usageText}>{product.usageExplanation}</p>
+            </div>
+          )}
+
+          {/* Full Description */}
+          {product.fullDescription && (
+            <div className={styles.infoCard}>
+              <h3>Product Description</h3>
+              <p className={styles.usageText}>{product.fullDescription}</p>
+            </div>
+          )}
+
+          {/* Specifications & Features */}
           <div className={styles.specsFeaturesGrid}>
-            <div className={styles.specsCard}>
-              <h3>Key Features</h3>
-              <ul className={styles.featureList}>
-                {features.map((feature, index) => (
-                  <li key={index}>✓ {feature}</li>
-                ))}
-              </ul>
-            </div>
+            {features.length > 0 && (
+              <div className={styles.specsCard}>
+                <h3>Key Features</h3>
+                <ul className={styles.featureList}>
+                  {features.map((feature, index) => (
+                    <li key={index}>✓ {feature}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {cleanSpecs.length > 0 && (
               <div className={styles.specsCard}>
@@ -187,39 +225,66 @@ export default async function ProductDetailPage({
             )}
           </div>
 
-          <div className={styles.actions}>
-            <Link href={`/contact?productId=${product.id}&productName=${encodeURIComponent(product.name)}&type=quote`} className="btn-primary">
-              Request Quotation
-            </Link>
-            <Link href={`/contact?productId=${product.id}&productName=${encodeURIComponent(product.name)}&type=demo`} className="btn-secondary">
-              Schedule Demo
-            </Link>
-            {product.brochureUrl && product.brochureUrl !== '#' && (
-              <a href={product.brochureUrl} target="_blank" rel="noreferrer" className="btn-secondary" style={{ textAlign: 'center' }}>
-                Download Brochure (PDF)
-              </a>
-            )}
-            <ClientCompareButton product={{ id: product.id, name: product.name, imageUrl: product.imageUrl, category: product.category }} />
+          {/* Why Buy From Meditech HUB */}
+          <div className={styles.whyBuyBox}>
+            <h3>Why Buy From Meditech HUB?</h3>
+            <div className={styles.whyBuyGrid}>
+              <div className={styles.whyBuyItem}>
+                <ShieldCheck size={18} />
+                <div>
+                  <strong>Verified Suppliers</strong>
+                  <span>All vendors screened for valid ISO 13485 / CDSCO credentials.</span>
+                </div>
+              </div>
+              <div className={styles.whyBuyItem}>
+                <CheckCircle size={18} />
+                <div>
+                  <strong>Genuine Equipment</strong>
+                  <span>Brand new factory sealed units direct from OEM.</span>
+                </div>
+              </div>
+              <div className={styles.whyBuyItem}>
+                <Activity size={18} />
+                <div>
+                  <strong>After-Sales Support</strong>
+                  <span>Biomedical engineering support & AMC packages available.</span>
+                </div>
+              </div>
+              <div className={styles.whyBuyItem}>
+                <Award size={18} />
+                <div>
+                  <strong>Competitive B2B Quotes</strong>
+                  <span>Consolidated procurement quotes tailored for Indian healthcare budgets.</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
+      {/* Frequently Procured Together / Related Equipment */}
       {relatedProducts.length > 0 && (
         <div className={`container ${styles.relatedSection}`}>
-          <h2 className={styles.relatedTitle}>Frequently Procured Together</h2>
+          <h2 className={styles.relatedTitle}>Frequently Procured Together & Related Equipment</h2>
           <div className={styles.relatedGrid}>
-            {relatedProducts.map((p) => (
-              <Link href={`/products/${p.id}`} key={p.id} className={styles.relatedCard}>
-                <div className={styles.relatedImgWrapper}>
-                  <img src={p.imageUrl} alt={p.name} className={styles.relatedImg} />
-                </div>
-                <div className={styles.relatedContent}>
-                  <div className={styles.relatedBrand}>{p.brand}</div>
-                  <h4>{p.name}</h4>
-                  <div className={styles.relatedLink}>View Specs <ArrowRight size={14} /></div>
-                </div>
-              </Link>
-            ))}
+            {relatedProducts.map((p) => {
+              const pPrice = formatPriceRange(p.minPrice, p.maxPrice, p.priceDisplay);
+              return (
+                <Link href={`/products/${p.id}`} key={p.id} className={styles.relatedCard}>
+                  <div className={styles.relatedImgWrapper}>
+                    <img src={p.imageUrl} alt={p.name} className={styles.relatedImg} />
+                  </div>
+                  <div className={styles.relatedContent}>
+                    <div className={styles.relatedBrand}>{p.brand}</div>
+                    <h4>{p.name}</h4>
+                    <div className={styles.relatedPrice}>{pPrice}</div>
+                    <div className={styles.relatedLink}>
+                      View Equipment <ArrowRight size={14} />
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       )}

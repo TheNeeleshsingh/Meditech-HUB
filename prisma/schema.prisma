@@ -10,34 +10,51 @@ model Product {
   id               String   @id @default(uuid())
   name             String
   category         String
+  subcategory      String   @default("")
   brand            String   @default("Generic")
+  modelInfo        String   @default("")
+  modelNumber      String   @default("")
   shortDescription String
+  fullDescription  String   @default("")
   specifications   String   
   usageExplanation String   @default("")
   features         String   @default("[]")
-  modelInfo        String   @default("")
   gallery          String   @default("[]")
   imageUrl         String
   brochureUrl      String   @default("")
   availability     String   @default("IN_STOCK") 
+  minPrice         Float?
+  maxPrice         Float?
+  priceDisplay     String   @default("")
+  moq              String   @default("1 Unit")
+  leadTime         String   @default("5–10 Days")
+  warranty         String   @default("1 Year")
+  supplierName     String   @default("Verified Meditech Supplier")
+  isVerified       Boolean  @default(true)
+  certifications   String   @default("[\"ISO 13485\", \"CE Certified\"]")
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
   savedBy          SavedProduct[]
 }
 
 model Inquiry {
-  id           String   @id @default(uuid())
-  customerName String
-  email        String
-  phone        String
-  hospital     String?
-  message      String
-  productId    String?
-  inquiryType  String   @default("GENERAL") // GENERAL, QUOTATION, DEMO
-  status       String   @default("PENDING") // PENDING, REVIEWED, CONTACTED, QUOTATION_SENT, DEMO_SCHEDULED, COMPLETED
-  userId       String?
-  user         User?    @relation(fields: [userId], references: [id])
-  createdAt    DateTime @default(now())
+  id                  String   @id @default(uuid())
+  customerName        String
+  email               String
+  phone               String
+  hospital            String?
+  message             String
+  productId           String?
+  inquiryType         String   @default("GENERAL") // GENERAL, QUOTATION, DEMO
+  status              String   @default("PENDING") // PENDING, REVIEWED, CONTACTED, QUOTATION_SENT, DEMO_SCHEDULED, COMPLETED
+  userId              String?
+  user                User?    @relation(fields: [userId], references: [id])
+  quantity            Int      @default(1)
+  location            String?
+  procurementTimeline String?
+  budget              String?
+  itemsJson           String?  @default("[]")
+  createdAt           DateTime @default(now())
 }
 
 model User {

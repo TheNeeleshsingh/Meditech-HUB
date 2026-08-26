@@ -4,7 +4,9 @@ import Link from 'next/link';
 import styles from './Navbar.module.css';
 import ThemeToggle from './ThemeToggle';
 import { useCompare } from '@/app/context/CompareContext';
+import { useQuote } from '@/app/context/QuoteContext';
 import { useSession, signOut } from 'next-auth/react';
+import { FileText, ShoppingBag } from 'lucide-react';
 
 const LogoSVG = () => (
   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={styles.logoIcon}>
@@ -15,7 +17,10 @@ const LogoSVG = () => (
 
 export default function Navbar() {
   const { compareList } = useCompare();
+  const { quoteItems, setIsDrawerOpen } = useQuote();
   const { data: session } = useSession();
+
+  const totalQuoteItems = quoteItems.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
     <header className={styles.header}>
@@ -37,8 +42,18 @@ export default function Navbar() {
         </nav>
 
         <div className={styles.navActions}>
+          <button
+            onClick={() => setIsDrawerOpen(true)}
+            className={styles.quoteCartBtn}
+            title="Open Quote Cart"
+          >
+            <ShoppingBag size={18} />
+            <span>Quote Cart</span>
+            {totalQuoteItems > 0 && <span className={styles.cartBadge}>{totalQuoteItems}</span>}
+          </button>
+
           <ThemeToggle />
-          <Link href="/contact?type=QUOTE" className={`btn-primary ${styles.getQuoteBtn}`}>Contact Sales</Link>
+          <Link href="/contact?type=QUOTE" className={`btn-primary ${styles.getQuoteBtn}`}>Get Best Quote</Link>
 
           {session ? (
             <div className={styles.adminMenu}>

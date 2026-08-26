@@ -4,8 +4,21 @@ import { useState } from 'react';
 import { Search, Plus, Edit2, Trash2, Package, X, CheckCircle, AlertCircle, Image as ImageIcon } from 'lucide-react';
 import styles from './page.module.css';
 
+const CATEGORY_OPTIONS = [
+  'Patient Monitoring Equipment',
+  'OT Equipment',
+  'Hospital Furniture',
+  'Diagnostic Equipment',
+  'Life Support Equipment',
+  'Surgical Instruments',
+  'Imaging Equipment',
+  'Laboratory Equipment',
+  'Emergency & Critical Care',
+  'Other Hospital Equipment'
+];
+
 // Toast Component
-const Toast = ({ message, type, onClose }: { message: string, type: 'success' | 'error', onClose: () => void }) => {
+const Toast = ({ message, type, onClose }: { message: string; type: 'success' | 'error'; onClose: () => void }) => {
   if (!message) return null;
   return (
     <div className={`${styles.toast} ${styles[type]}`}>
@@ -21,7 +34,7 @@ export default function ProductsClient({ initialProducts }: { initialProducts: a
   const [search, setSearch] = useState('');
   
   // Toast state
-  const [toast, setToast] = useState<{message: string, type: 'success' | 'error'} | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -34,9 +47,17 @@ export default function ProductsClient({ initialProducts }: { initialProducts: a
   const [formData, setFormData] = useState({
     name: '',
     category: '',
+    subcategory: '',
     brand: '',
+    modelNumber: '',
     availability: 'IN_STOCK',
     imageUrl: '',
+    minPrice: '',
+    maxPrice: '',
+    priceDisplay: '',
+    moq: '1 Unit',
+    leadTime: '5–10 Days',
+    warranty: '1 Year OEM Warranty',
     shortDescription: '',
     specifications: ''
   });
@@ -50,22 +71,38 @@ export default function ProductsClient({ initialProducts }: { initialProducts: a
     if (product) {
       setEditingProduct(product);
       setFormData({
-        name: product.name,
-        category: product.category,
-        brand: product.brand,
-        availability: product.availability,
-        imageUrl: product.imageUrl,
-        shortDescription: product.shortDescription,
-        specifications: product.specifications
+        name: product.name || '',
+        category: product.category || '',
+        subcategory: product.subcategory || '',
+        brand: product.brand || '',
+        modelNumber: product.modelNumber || '',
+        availability: product.availability || 'IN_STOCK',
+        imageUrl: product.imageUrl || '',
+        minPrice: product.minPrice ? product.minPrice.toString() : '',
+        maxPrice: product.maxPrice ? product.maxPrice.toString() : '',
+        priceDisplay: product.priceDisplay || '',
+        moq: product.moq || '1 Unit',
+        leadTime: product.leadTime || '5–10 Days',
+        warranty: product.warranty || '1 Year OEM Warranty',
+        shortDescription: product.shortDescription || '',
+        specifications: typeof product.specifications === 'string' ? product.specifications : JSON.stringify(product.specifications || [])
       });
     } else {
       setEditingProduct(null);
       setFormData({
         name: '',
         category: '',
+        subcategory: '',
         brand: '',
+        modelNumber: '',
         availability: 'IN_STOCK',
         imageUrl: '',
+        minPrice: '',
+        maxPrice: '',
+        priceDisplay: '',
+        moq: '1 Unit',
+        leadTime: '5–10 Days',
+        warranty: '1 Year OEM Warranty',
         shortDescription: '',
         specifications: ''
       });
@@ -152,8 +189,8 @@ export default function ProductsClient({ initialProducts }: { initialProducts: a
       
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Inventory Management</h1>
-          <p className={styles.subtitle}>Manage medical equipment, categories, and stock availability.</p>
+          <h1 className={styles.title}>B2B Medical Equipment Inventory</h1>
+          <p className={styles.subtitle}>Manage catalog items, pricing ranges, MOQs, warranties, and stock availability.</p>
         </div>
         <div className={styles.actions}>
           <div className={styles.searchBox}>
@@ -179,13 +216,14 @@ export default function ProductsClient({ initialProducts }: { initialProducts: a
               <th>Product</th>
               <th>Category</th>
               <th>Brand</th>
+              <th>Price Display</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {filteredProducts.length === 0 ? (
-              <tr><td colSpan={5} style={{textAlign: 'center', padding: '40px'}}>No products found.</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: '40px' }}>No products found.</td></tr>
             ) : filteredProducts.map((p) => (
               <tr key={p.id}>
                 <td>
@@ -199,14 +237,18 @@ export default function ProductsClient({ initialProducts }: { initialProducts: a
                         />
                       ) : <Package size={20} />}
                     </div>
-                    <span className={styles.productName}>{p.name}</span>
+                    <div>
+                      <span className={styles.productName}>{p.name}</span>
+                      {p.subcategory && <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Subcat: {p.subcategory}</div>}
+                    </div>
                   </div>
                 </td>
                 <td><span className={styles.badge}>{p.category}</span></td>
                 <td><span className={styles.brandText}>{p.brand}</span></td>
+                <td><strong style={{ color: 'var(--secondary, #0d9488)', fontSize: '0.88rem' }}>{p.priceDisplay || (p.minPrice ? `₹${p.minPrice}` : 'Price on Request')}</strong></td>
                 <td>
-                  <span className={`${styles.statusBadge} ${styles[p.availability.toLowerCase()] || ''}`}>
-                    {p.availability.replace('_', ' ')}
+                  <span className={`${styles.statusBadge} ${styles[(p.availability || 'IN_STOCK').toLowerCase()] || ''}`}>
+                    {(p.availability || 'IN_STOCK').replace('_', ' ')}
                   </span>
                 </td>
                 <td>
@@ -224,9 +266,9 @@ export default function ProductsClient({ initialProducts }: { initialProducts: a
       {/* Add/Edit Modal */}
       {isModalOpen && (
         <div className={styles.modalOverlay}>
-          <div className={styles.modalContainer}>
+          <div className={styles.modalContainer} style={{ maxWidth: '680px' }}>
             <div className={styles.modalHeader}>
-              <h2>{editingProduct ? 'Edit Product' : 'Add New Product'}</h2>
+              <h2>{editingProduct ? 'Edit Medical Equipment' : 'Add New Medical Equipment'}</h2>
               <button className={styles.closeBtn} onClick={handleCloseModal}><X size={20} /></button>
             </div>
             
@@ -234,30 +276,37 @@ export default function ProductsClient({ initialProducts }: { initialProducts: a
               <div className={styles.formGrid}>
                 <div className={styles.formGroup}>
                   <label>Product Name *</label>
-                  <input required type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder="e.g. MRI Scanner 3000" />
+                  <input required type="text" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="e.g. BPL Cardiart 108T-DIGI" />
                 </div>
                 
                 <div className={styles.formGroup}>
-                  <label>Brand</label>
-                  <input type="text" value={formData.brand} onChange={e => setFormData({...formData, brand: e.target.value})} placeholder="e.g. Siemens" />
+                  <label>Brand / Manufacturer *</label>
+                  <input required type="text" value={formData.brand} onChange={e => setFormData({ ...formData, brand: e.target.value })} placeholder="e.g. BPL Medical Technologies" />
                 </div>
                 
                 <div className={styles.formGroup}>
                   <label>Category *</label>
-                  <select required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})}>
-                    <option value="">Select Category</option>
-                    <option value="Imaging">Imaging</option>
-                    <option value="Surgical">Surgical</option>
-                    <option value="Patient Monitoring">Patient Monitoring</option>
-                    <option value="Diagnostic">Diagnostic</option>
-                    <option value="Laboratory">Laboratory</option>
-                    <option value="Life Support">Life Support</option>
+                  <select required value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })}>
+                    <option value="">Select Major Category</option>
+                    {CATEGORY_OPTIONS.map((cat) => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
                   </select>
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>Status</label>
-                  <select value={formData.availability} onChange={e => setFormData({...formData, availability: e.target.value})}>
+                  <label>Subcategory</label>
+                  <input type="text" value={formData.subcategory} onChange={e => setFormData({ ...formData, subcategory: e.target.value })} placeholder="e.g. ECG Monitor, ICU Bed" />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label>Model Number</label>
+                  <input type="text" value={formData.modelNumber} onChange={e => setFormData({ ...formData, modelNumber: e.target.value })} placeholder="e.g. 108T-DIGI" />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label>Availability Status</label>
+                  <select value={formData.availability} onChange={e => setFormData({ ...formData, availability: e.target.value })}>
                     <option value="IN_STOCK">In Stock</option>
                     <option value="LIMITED">Limited</option>
                     <option value="OUT_OF_STOCK">Out of Stock</option>
@@ -265,11 +314,43 @@ export default function ProductsClient({ initialProducts }: { initialProducts: a
                 </div>
               </div>
 
+              {/* Pricing Section */}
+              <div className={styles.formGrid} style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
+                <div className={styles.formGroup}>
+                  <label>Min Price (INR)</label>
+                  <input type="number" value={formData.minPrice} onChange={e => setFormData({ ...formData, minPrice: e.target.value })} placeholder="22000" />
+                </div>
+                <div className={styles.formGroup}>
+                  <label>Max Price (INR)</label>
+                  <input type="number" value={formData.maxPrice} onChange={e => setFormData({ ...formData, maxPrice: e.target.value })} placeholder="35000" />
+                </div>
+                <div className={styles.formGroup}>
+                  <label>Price Display String</label>
+                  <input type="text" value={formData.priceDisplay} onChange={e => setFormData({ ...formData, priceDisplay: e.target.value })} placeholder="₹22,000 – ₹35,000" />
+                </div>
+              </div>
+
+              {/* Logistics & Commercial Specs */}
+              <div className={styles.formGrid} style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
+                <div className={styles.formGroup}>
+                  <label>MOQ</label>
+                  <input type="text" value={formData.moq} onChange={e => setFormData({ ...formData, moq: e.target.value })} placeholder="1 Unit" />
+                </div>
+                <div className={styles.formGroup}>
+                  <label>Lead / Delivery Time</label>
+                  <input type="text" value={formData.leadTime} onChange={e => setFormData({ ...formData, leadTime: e.target.value })} placeholder="5–10 Days" />
+                </div>
+                <div className={styles.formGroup}>
+                  <label>Warranty</label>
+                  <input type="text" value={formData.warranty} onChange={e => setFormData({ ...formData, warranty: e.target.value })} placeholder="1 Year OEM Warranty" />
+                </div>
+              </div>
+
               <div className={styles.formGroup}>
-                <label>Image URL *</label>
+                <label>Product Image Path / URL *</label>
                 <div className={styles.imageInputWrapper}>
                   <ImageIcon size={18} />
-                  <input required type="url" value={formData.imageUrl} onChange={e => setFormData({...formData, imageUrl: e.target.value})} placeholder="https://example.com/image.jpg" />
+                  <input required type="text" value={formData.imageUrl} onChange={e => setFormData({ ...formData, imageUrl: e.target.value })} placeholder="/images/products/patient-monitoring/ecg-monitor.png" />
                 </div>
                 {formData.imageUrl && (
                   <div className={styles.imagePreview}>
@@ -279,8 +360,8 @@ export default function ProductsClient({ initialProducts }: { initialProducts: a
               </div>
 
               <div className={styles.formGroup}>
-                <label>Short Description</label>
-                <textarea rows={2} value={formData.shortDescription} onChange={e => setFormData({...formData, shortDescription: e.target.value})} placeholder="Brief overview of the product..." />
+                <label>Short Overview Description</label>
+                <textarea rows={2} value={formData.shortDescription} onChange={e => setFormData({ ...formData, shortDescription: e.target.value })} placeholder="Brief summary of product..." />
               </div>
 
               <div className={styles.modalActions}>

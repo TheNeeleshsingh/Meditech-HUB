@@ -2,6 +2,8 @@
 
 import { SessionProvider } from "next-auth/react";
 import { CompareProvider } from "./context/CompareContext";
+import { QuoteProvider } from "./context/QuoteContext";
+import QuoteCartDrawer from "./components/QuoteCartDrawer";
 import { useEffect, useState } from "react";
 
 export function NextAuthProvider({ children }: { children: React.ReactNode }) {
@@ -11,7 +13,16 @@ export function NextAuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <SessionProvider>
       <CompareProvider>
-        {mounted ? children : <div style={{ visibility: 'hidden' }}>{children}</div>}
+        <QuoteProvider>
+          {mounted ? (
+            <>
+              {children}
+              <QuoteCartDrawer />
+            </>
+          ) : (
+            <div style={{ visibility: 'hidden' }}>{children}</div>
+          )}
+        </QuoteProvider>
       </CompareProvider>
     </SessionProvider>
   );

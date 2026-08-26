@@ -7,13 +7,25 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get('category');
+    const idsParam = searchParams.get('ids');
 
-    const products = await prisma.product.findMany({
-      where: category ? {
+    let whereCondition: any = undefined;
+
+    if (idsParam) {
+      const idsList = idsParam.split(',').map((id) => id.trim()).filter(Boolean);
+      whereCondition = {
+        id: { in: idsList }
+      };
+    } else if (category) {
+      whereCondition = {
         category: {
           contains: category.replace('-', ' '),
         }
-      } : undefined,
+      };
+    }
+
+    const products = await prisma.product.findMany({
+      where: whereCondition,
       orderBy: { createdAt: 'desc' }
     });
 
@@ -32,7 +44,32 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { name, category, brand, shortDescription, specifications, imageUrl, availability } = body;
+    const {
+      name,
+      category,
+      subcategory,
+      brand,
+      modelInfo,
+      modelNumber,
+      shortDescription,
+      fullDescription,
+      usageExplanation,
+      specifications,
+      features,
+      gallery,
+      imageUrl,
+      brochureUrl,
+      availability,
+      minPrice,
+      maxPrice,
+      priceDisplay,
+      moq,
+      leadTime,
+      warranty,
+      supplierName,
+      isVerified,
+      certifications
+    } = body;
 
     if (!name || !category || !imageUrl) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -42,11 +79,28 @@ export async function POST(request: Request) {
       data: {
         name,
         category,
+        subcategory: subcategory || '',
         brand: brand || 'Generic',
+        modelInfo: modelInfo || '',
+        modelNumber: modelNumber || '',
         shortDescription: shortDescription || '',
-        specifications: specifications || '',
+        fullDescription: fullDescription || '',
+        usageExplanation: usageExplanation || '',
+        specifications: typeof specifications === 'string' ? specifications : JSON.stringify(specifications || []),
+        features: typeof features === 'string' ? features : JSON.stringify(features || []),
+        gallery: typeof gallery === 'string' ? gallery : JSON.stringify(gallery || []),
         imageUrl,
-        availability: availability || 'IN_STOCK'
+        brochureUrl: brochureUrl || '',
+        availability: availability || 'IN_STOCK',
+        minPrice: minPrice ? parseFloat(minPrice) : null,
+        maxPrice: maxPrice ? parseFloat(maxPrice) : null,
+        priceDisplay: priceDisplay || '',
+        moq: moq || '1 Unit',
+        leadTime: leadTime || '5–10 Days',
+        warranty: warranty || '1 Year',
+        supplierName: supplierName || 'Verified Meditech Supplier',
+        isVerified: isVerified !== undefined ? Boolean(isVerified) : true,
+        certifications: typeof certifications === 'string' ? certifications : JSON.stringify(certifications || ["ISO 13485", "CE Certified"])
       }
     });
 
